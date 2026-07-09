@@ -1,0 +1,4 @@
+[user]
+    email = Russell.Parks@employer.com
+[core]
+    sshCommand = "ssh -i ~/.ssh/employer_id_ed25519 -o IdentitiesOnly=yes"
