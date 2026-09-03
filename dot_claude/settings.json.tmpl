@@ -1,59 +1,64 @@
-{
-  "permissions": {
-    "allow": [
-      "Read(~/.claude/guides/)",
-      "Bash(git fetch:*)",
-      "Bash(gh pr view:*)",
-      "Bash(git log *)"{{ if eq .purpose "work" }},
-      "mcp__claude_ai_Atlassian__getJiraIssue",
-      "mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql",
-      "mcp__claude_ai_Atlassian__searchConfluenceUsingCql",
-      "mcp__claude_ai_Atlassian__*",
-      "Bash(dotnet:*)"{{ end }}
-    ],
-    "deny": [
-      "Read(./.env*)",
-      "Read(**/secrets/**)",
-      "Bash(printenv)",
-      "Bash(export)"
-    ],
-    "additionalDirectories": []
-  },
-  "model": "opus[1m]",
-  "statusLine": {
-    "type": "command",
-    "command": "bash \"{{ .chezmoi.homeDir }}/.claude/plugins/cache/caveman/caveman/c2ed24b3e5d4/hooks/caveman-statusline.sh\""
-  },{{ if eq .purpose "work" }}
-  "hooks": {
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"{{ .chezmoi.homeDir }}/.claude/hooks/tmux-notify.sh\""
-          }
-        ]
-      }
-    ]
-  },{{ end }}
-  "enabledPlugins": {
-    "caveman@caveman": true,
-    "warp@claude-code-warp": true
-  },
-  "extraKnownMarketplaces": {
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
-      }
-    },
-    "claude-code-warp": {
-      "source": {
-        "source": "github",
-        "repo": "warpdotdev/claude-code-warp"
-      }
-    }
-  },
-  "effortLevel": "xhigh",
-  "skipAutoPermissionPrompt": true
-}
+{{- /*
+  ~/.claude/settings.json
+
+  Public-safe base only. This repo is PUBLIC, so machine- and employer-private
+  keys (private plugin and marketplace entries, autoMode allowlists and org
+  context, internal tool grants) are NOT stored here. They live in 1Password
+  and are merged in at apply time, mirroring the shell-<employer> pattern in
+  dot_zshrc.tmpl.
+
+  Private overlay: op://<private vault>/claude-<employer>/settings
+  A JSON object. Map keys deep-merge over the base; "extraPermissionsAllow" is
+  a flat list appended to permissions.allow (mustMergeOverwrite REPLACES lists,
+  so the allowlist must be concatenated explicitly, not merged).
+*/ -}}
+{{- $allow := list
+      "Read(~/.claude/guides/)"
+      "Bash(git fetch:*)"
+      "Bash(gh pr view:*)"
+      "Bash(git log *)" -}}
+{{- $overlay := dict -}}
+{{- if eq .purpose "work" -}}
+{{-   $allow = concat $allow (list
+        "mcp__claude_ai_Atlassian__getJiraIssue"
+        "mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql"
+        "mcp__claude_ai_Atlassian__searchConfluenceUsingCql"
+        "mcp__claude_ai_Atlassian__*"
+        "Bash(dotnet:*)") -}}
+{{-   if .employer -}}
+{{-     $overlay = onepasswordRead (printf "op://OP-VAULT-REDACTED/claude-%s/settings" .employer) | fromJson -}}
+{{-     $allow = concat $allow (get $overlay "extraPermissionsAllow" | default (list)) -}}
+{{-     $overlay = unset $overlay "extraPermissionsAllow" -}}
+{{-   end -}}
+{{- end -}}
+{{- $settings := dict
+      "permissions" (dict
+        "allow" $allow
+        "deny" (list
+          "Read(./.env*)"
+          "Read(**/secrets/**)"
+          "Bash(printenv)"
+          "Bash(export)")
+        "additionalDirectories" (list))
+      "model" "opus[1m]"
+      "statusLine" (dict
+        "type" "command"
+        "command" (printf "bash \"%s/.claude/plugins/cache/caveman/caveman/c2ed24b3e5d4/hooks/caveman-statusline.sh\"" .chezmoi.homeDir))
+      "enabledPlugins" (dict
+        "caveman@caveman" true
+        "warp@claude-code-warp" true)
+      "extraKnownMarketplaces" (dict
+        "caveman" (dict "source" (dict "source" "github" "repo" "JuliusBrussee/caveman"))
+        "claude-code-warp" (dict "source" (dict "source" "github" "repo" "warpdotdev/claude-code-warp")))
+      "effortLevel" "xhigh"
+      "skipAutoPermissionPrompt" true -}}
+{{- if eq .purpose "work" -}}
+{{-   $notify := dict "hooks" (list (dict
+        "type" "command"
+        "command" (printf "bash \"%s/.claude/hooks/tmux-notify.sh\"" .chezmoi.homeDir))) -}}
+{{-   $settings = set $settings "hooks" (dict
+        "Notification" (list $notify)
+        "Stop" (list $notify)) -}}
+{{- end -}}
+{{- $settings = mustMergeOverwrite $settings $overlay -}}
+{{ $settings | toPrettyJson }}
