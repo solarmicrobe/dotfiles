@@ -6,7 +6,7 @@
 [core]
 	excludesfile = ~/.gitignore_global
 {{- if eq .purpose "work" }}
-    sshCommand = "ssh -i ~/.ssh/employer_id_ed25519 -o IdentitiesOnly=yes"
+    sshCommand = "ssh -i ~/.ssh/{{ .employer }}_id_ed25519 -o IdentitiesOnly=yes"
 {{ end -}}
 [includeIf "gitdir:~/.local/share/chezmoi/"]
     path = ~/.gitconfig-chezmoi

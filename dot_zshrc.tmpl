@@ -131,7 +131,7 @@ echo "Setup github personal token"
 {{ if eq .purpose "personal" -}}
 export GITHUB_PAT="{{ onepasswordRead "op://dotfiles/cdvvddh7rrfmtmgpmtay3j7q54/credential"}}"
 {{ else if eq .purpose "work" -}}
-export GITHUB_PAT="{{onepasswordRead "op://Employer/OP-ITEM-REDACTED/credential" }}"
+export GITHUB_PAT="{{ onepasswordRead (printf "op://%s/%s/credential" .employerVault .employerPatItem) }}"
 
 # Dotnet github envvars
 export GITHUB_ACTOR="{{ .githubActor }}"

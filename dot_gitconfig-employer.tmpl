@@ -1,5 +1,5 @@
 [user]
-    name = {{ onepasswordRead "op://OP-VAULT-REDACTED/52ggtbh4hohllrd6ejrd5lwhd4/Identification/first name" }} {{ onepasswordRead "op://OP-VAULT-REDACTED/52ggtbh4hohllrd6ejrd5lwhd4/Identification/last name" }}
-    email = {{ onepasswordRead "op://OP-VAULT-REDACTED/52ggtbh4hohllrd6ejrd5lwhd4/Identification/email" }}
+    name = {{ onepasswordRead (printf "op://%s/52ggtbh4hohllrd6ejrd5lwhd4/Identification/first name" .employerVault) }} {{ onepasswordRead (printf "op://%s/52ggtbh4hohllrd6ejrd5lwhd4/Identification/last name" .employerVault) }}
+    email = {{ onepasswordRead (printf "op://%s/52ggtbh4hohllrd6ejrd5lwhd4/Identification/email" .employerVault) }}
 [core]
-    sshCommand = "ssh -i ~/.ssh/employer_id_ed25519 -o IdentitiesOnly=yes"
+    sshCommand = "ssh -i ~/.ssh/{{ .employer }}_id_ed25519 -o IdentitiesOnly=yes"

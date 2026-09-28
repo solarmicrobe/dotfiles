@@ -10,8 +10,14 @@
 {{- $kubernetes := promptBoolOnce . "kubernetes" "Manage k8s?" -}}
 {{- $developer := promptBoolOnce . "developer" "Developing on this chassis?" -}}
 {{- $employer := "" -}}
+{{- $employerDisplay := "" -}}
+{{- $employerVault := "" -}}
+{{- $employerPatItem := "" -}}
 {{- if eq ($purpose | lower) "work" -}}
 {{-   $employer = promptStringOnce . "employer" "Which workplace? (matches your shell-<name> 1Password note, blank to skip)" -}}
+{{-   $employerDisplay = promptStringOnce . "employerDisplay" "Workplace name as it appears in filesystem paths (e.g. the OneDrive folder suffix)?" -}}
+{{-   $employerVault = promptStringOnce . "employerVault" "1Password vault UUID holding workplace items?" -}}
+{{-   $employerPatItem = promptStringOnce . "employerPatItem" "1Password item UUID for the workplace GitHub PAT (break-glass)?" -}}
 {{- end -}}
 data:
   tags:
@@ -38,3 +44,6 @@ data:
   chassisType: {{ $chassisType | lower | quote }}
   githubActor: {{ $githubActor }}
   employer: {{ $employer | quote }}
+  employerDisplay: {{ $employerDisplay | quote }}
+  employerVault: {{ $employerVault | quote }}
+  employerPatItem: {{ $employerPatItem | quote }}

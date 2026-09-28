@@ -26,7 +26,7 @@
         "mcp__claude_ai_Atlassian__*"
         "Bash(dotnet:*)") -}}
 {{-   if .employer -}}
-{{-     $overlay = onepasswordRead (printf "op://OP-VAULT-REDACTED/claude-%s/settings" .employer) | fromJson -}}
+{{-     $overlay = onepasswordRead (printf "op://%s/claude-%s/settings" .employerVault .employer) | fromJson -}}
 {{-     $allow = concat $allow (get $overlay "extraPermissionsAllow" | default (list)) -}}
 {{-     $overlay = unset $overlay "extraPermissionsAllow" -}}
 {{-   end -}}
