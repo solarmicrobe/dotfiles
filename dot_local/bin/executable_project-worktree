@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo 'usage: project-worktree <type/short-kebab-summary> [start-point]' >&2
+  exit 2
+}
+
+[[ $# -ge 1 && $# -le 2 ]] || usage
+branch="$1"
+case "$branch" in
+  feat/*|feature/*|fix/*|bugfix/*|hotfix/*|release/*|docs/*|refactor/*|test/*|chore/*|build/*|ci/*|perf/*) ;;
+  *) echo 'Use a conventional branch type/description.' >&2; exit 2 ;;
+esac
+description="${branch#*/}"
+[[ "$description" =~ ^[a-z0-9][a-z0-9._-]*$ ]] || {
+  echo 'Use a lowercase branch description without additional slashes.' >&2
+  exit 2
+}
+git check-ref-format --branch "$branch" >/dev/null
+git rev-parse --show-toplevel >/dev/null
+common="$(git rev-parse --git-common-dir)"
+common="$(cd "$common" && pwd -P)"
+primary="$(dirname "$common")"
+repo="$(basename "$primary")"
+repo="$(printf '%s' "$repo" | tr -c 'A-Za-z0-9._-' '-')"
+owner="$(basename "$(dirname "$primary")")"
+owner="$(printf '%s' "$owner" | tr -c 'A-Za-z0-9._-' '-')"
+identity="$(printf '%s' "$common" | git hash-object --stdin)"
+umask 077
+if [[ -n "${PROJECT_WORKTREE_ROOT:-}" ]]; then
+  [[ "$PROJECT_WORKTREE_ROOT" == /* ]] || { echo 'PROJECT_WORKTREE_ROOT must be absolute.' >&2; exit 2; }
+  root="$PROJECT_WORKTREE_ROOT/$owner/$repo-${identity:0:8}"
+else
+  root="$primary/.worktrees"
+  [[ ! -L "$root" && ! -L "$root/${branch%%/*}" ]] || {
+    echo 'Repo-local worktree parent must not be a symbolic link.' >&2
+    exit 2
+  }
+  mkdir -p "$common/info"
+  if ! grep -Fqx '/.worktrees/' "$common/info/exclude" 2>/dev/null; then
+    printf '\n/.worktrees/\n' >> "$common/info/exclude"
+  fi
+fi
+mkdir -p "$root/${branch%%/*}"
+parent="$(cd "$root/${branch%%/*}" && pwd -P)"
+destination="$parent/$description"
+[[ ! -e "$destination" && ! -L "$destination" ]] || {
+  echo "Destination already exists: $destination" >&2
+  exit 1
+}
+if git show-ref --verify --quiet "refs/heads/$branch"; then
+  [[ $# -eq 1 ]] || { echo 'For an existing branch, omit start-point.' >&2; exit 2; }
+  git worktree add "$destination" "$branch" >&2
+else
+  start="${2:-HEAD}"
+  commit="$(git rev-parse --verify --end-of-options "$start^{commit}")"
+  git worktree add -b "$branch" "$destination" "$commit" >&2
+fi
+echo 'Created a named worktree; commit/push verification is still required before handoff.' >&2
+printf '%s\n' "$destination"
