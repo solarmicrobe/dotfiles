@@ -18,9 +18,6 @@ Documents
 .ssh/work_id_ed25519
 .ssh/work_id_ed25519.pub
 {{ end -}}
-{{ if eq .purpose "work" -}}
-CLAUDE.md
-{{ end -}}
 {{ if not (or (eq .purpose "personal") (eq .purpose "consulting")) -}}
 .gitconfig-rezzell
 .gitconfig-solarmicrobe

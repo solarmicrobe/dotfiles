@@ -9,6 +9,21 @@ Canonical shared agent behavior lives in `.chezmoitemplates/personal-rules.md.tm
 - `~/.codex/AGENTS.md`
 - `~/.claude/CLAUDE.md`
 
+Claude's single global entry point is `~/.claude/CLAUDE.md`. The former `~/CLAUDE.md` template has been
+removed because it duplicated user instructions in the ancestor hierarchy. Removing a source template does not
+remove an already deployed file: before applying this migration, compare `~/CLAUDE.md` with
+`~/.claude/CLAUDE.md`. If they are identical, back up and remove the home-level copy. If they differ, preserve
+and reconcile the custom content first. On work machines, do not remove a company-owned `~/CLAUDE.md`.
+`~/AGENTS.md` remains for compatibility; Codex's global entry point is `~/.codex/AGENTS.md`.
+
+The baseline owns ordinary reply style and session-context discipline. Optional procedures load independently:
+
+- `writing.md`: substantial prose drafting and editing.
+- `creative-disclosure.md`: creative releases or an explicit AIL request; check applicability and provenance before assigning a level, and confirm disclosures before creative release.
+- `planning.md`: execution sequencing and verification.
+- `durable-artifacts.md`: workflow-skill routing for tickets, specs, plans, PRs, and non-ephemeral docs.
+- `deferred-work.md`: saved TODO/deferred-entry discovery and maintenance; ordinary task continuation does not trigger it.
+
 Task-specific modules live under `agent-rules/` and render to `~/agent-rules/`. The public-content workflow files are:
 
 - `agent-rules/profiles/public-content.md`
@@ -23,6 +38,9 @@ Codex-native skill packages are also managed by chezmoi under `dot_codex/skills/
 - `~/.codex/skills/confidentiality-guardian/`
 - `~/.codex/skills/thought-leadership-editor/`
 - `~/.codex/skills/research-agenda-manager/`
+
+The native `SKILL.md` files provide discovery metadata and point to the canonical bodies under
+`agent-rules/skills/`; they reuse already-loaded guidance rather than duplicating its workflow.
 
 These paths are installed by chezmoi whether or not Codex has already created `~/.codex/`. Existing Codex installs use the same target path.
 
@@ -41,6 +59,9 @@ To validate the agent-rule integration:
 ```bash
 scripts/validate-agent-rules.sh
 ```
+
+The [context-loading checks](docs/context-loading-checks.md) describe fresh-session routing and compaction checks.
+The script checks structure and references; it does not prove model routing or actual client loading.
 
 To add another public-content skill, add a Markdown file under `agent-rules/skills/`, reference it from `agent-rules/profiles/public-content.md`, and add only a concise root-file summary to `.chezmoitemplates/personal-rules.md.tmpl` if the skill must be discoverable before loading the profile.
 For Codex-native invocation, also add a matching package under `dot_codex/skills/<skill-name>/` with `SKILL.md` and `agents/openai.yaml`.
