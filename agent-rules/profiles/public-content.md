@@ -16,6 +16,7 @@ Use when the user asks to extract, evaluate, prioritize, or draft public consult
 - When the user asks to mine or extract public-safe lessons, read `~/agent-rules/skills/public-content-extractor.md` and `~/agent-rules/skills/confidentiality-guardian.md`.
 - When the user asks to convert an approved idea into content, also read `~/agent-rules/skills/thought-leadership-editor.md`.
 - When the user asks what to research, publish, or prioritize next, read `~/agent-rules/skills/research-agenda-manager.md`; also use the Confidentiality Guardian before advancing any source-derived idea.
+- The shared skill files own the workflow bodies. Native Codex skill packages are discovery entry points to these same files, not additional procedures. Reuse an already-loaded canonical file instead of reading it again.
 - Load only the needed skill files for the current request.
 
 ## Approval Gate

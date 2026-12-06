@@ -23,7 +23,7 @@ Do not override the Confidentiality Guardian.
 - Create deeper canonical website assets when requested.
 - Recommend diagrams, checklists, matrices, or templates when they make the idea more useful.
 - Connect content to an appropriate consulting capability without aggressive selling.
-- Apply `~/agent-rules/writing.md` AIL disclosure guidance for creative work that may be published, sent, posted, submitted, or packaged.
+- Apply `~/agent-rules/creative-disclosure.md` AIL disclosure guidance for creative work that may be published, sent, posted, submitted, or packaged.
 
 ## Content Pipeline
 
