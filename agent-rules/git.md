@@ -25,3 +25,10 @@ Use when creating branches, writing commit messages, preparing changes to check 
 - The proposed commit message when preparing a commit.
 - Any repository-specific rule that overrides these defaults.
 - Any explicit operator instruction that intentionally diverges from repo-local or company/package git policy.
+
+## Source durability and worktrees
+
+For source/worktree creation, checkpointing, backup eligibility, or session handoff,
+load `~/agent-rules/source-durability.md`. It defines named conventional branches,
+agent-owned checkpoint commits, verified pushes/LFS objects, stable worktree roots,
+and preservation of human edits and local-only state.
