@@ -8,6 +8,7 @@ brew "mas"
 {{- if has "developer" .tags }}
 tap "microsoft/mssql-release", "https://github.com/Microsoft/homebrew-mssql-release"
 tap "planetscale/tap"
+brew "git-lfs"
 brew "apm"
 brew "mssql-tools"
 brew "mysql"
@@ -38,6 +39,7 @@ cask "hackintool"
 
 # Personal only recepies
 {{- if or (eq .purpose "personal") (eq .purpose "consulting") }}
+brew "kopia"
 tap "noobaa/noobaa"
 brew "libvirt", restart_service: :changed
 brew "noobaa"

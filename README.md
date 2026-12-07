@@ -103,3 +103,15 @@ curl -sS https://downloads.1password.com/linux/keys/1password.asc | \
   sudo apt update && sudo apt install 1password-cli
 chezmoi init solarmicrobe/dotfiles
 ```
+
+## Source durability, worktrees, and backups
+
+See [Source, worktrees, caches, and backup boundaries](docs/source-worktrees-and-backups.md)
+for macOS/toolchain cache conventions, Git LFS, private remote build caches, stable
+worktree locations and the checkpoint/backup eligibility gate. Canonical agent
+execution rules are in `agent-rules/source-durability.md`, routed through `git.md`.
+
+The `project-worktree type/description [start-point]` helper creates conventional
+branches under `<repo>/.worktrees`; it never commits, pushes, moves or deletes existing work.
+Codex/Claude managed roots must be configured or inventoried separately. Kopia is
+in the personal/consulting Brewfile, and Git LFS is in the developer tool set.
