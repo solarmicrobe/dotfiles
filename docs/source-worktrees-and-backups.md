@@ -128,6 +128,20 @@ repository path, keep Arq running, use a recoverable encryption credential outsi
 the repository, verify a snapshot, restore to a separate location and compare
 contents/required metadata. A local preflight is not proof of offsite recovery.
 Do not retire Arq or prune its history until the offsite restore is verified.
+A new snapshot of local Documents does not migrate Arq-only historical files.
+Review and independently preserve the missing-local history before retiring the
+Arq plan that protects it; a successful pilot restore alone does not clear that gate.
+
+The December 2026 Kopia 0.23.1 pilot completed a Documents baseline of 20,191 files
+with zero reported errors. Three actual file paths restored through an empty cache
+matched SHA256, permissions and exact modification times. This is sampled recovery
+coverage, not a full-tree restore or a complete macOS metadata guarantee.
+A separate synthetic restore probe lost both a Finder tag and a custom extended
+attribute. ACLs and resource forks have not been verified. Keep Arq or another
+verified metadata-preserving layer for affected data until the required metadata
+has a tested recovery path; do not silently accept that loss during cutover.
+The repository encryption password also needs an independent password-manager
+copy: persistence only in this Mac's Keychain is insufficient for machine-loss recovery.
 
 ## Primary references
 
