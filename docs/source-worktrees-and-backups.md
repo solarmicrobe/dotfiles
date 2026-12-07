@@ -28,6 +28,9 @@ test its actual resulting snapshot rather than assuming it follows another produ
 | Go | `go env GOCACHE GOMODCACHE` | Build cache and downloaded modules are separate; retain source, go.mod/go.sum and local replacements. |
 | npm / pnpm | `npm config get cache`; `pnpm store path` | Keep lockfiles/config/patches; central content store is replaceable. pnpm's macOS default is outside Library/Caches, commonly `~/Library/pnpm/store`. |
 | Python | `python3 -m pip cache dir`; `uv cache dir` | Keep pyproject/lockfiles and editable sources; move caches using supported options. uv may use `~/.cache/uv` on macOS. |
+| Gradle/JVM | `GRADLE_USER_HOME` (default `~/.gradle`); project `.gradle` and `build` | Separate verified caches/downloaded distributions from `gradle.properties`, `init.d`, wrapper files and build scripts. User Home is mixed durable state and cache. |
+| Maven | Effective `settings.localRepository`; default `~/.m2/repository` | The local repository mixes downloads with locally installed unpublished artifacts. Preserve those artifacts and settings/credentials before excluding it. |
+| SDKMAN | `SDKMAN_DIR`, `.sdkmanrc`, `sdk current`; supported `sdk flush` commands | Download archives/temp data are cache candidates. Keep version pins/config and account for locally registered SDKs; do not treat all of `.sdkman` as a cache. |
 | .NET/NuGet | `dotnet nuget locals all --list` | Separate downloaded global packages/HTTP cache from NuGet config/credentials and project source. |
 | Bazel | `bazel info output_base` and repository config | Separate output base/disk cache; remote caching uses Bazel's supported backend/protocol, not a generic assumption that every tool writes to S3. |
 | Git LFS | `git lfs env`, repository attributes | Authoritative binary assets belong here when appropriate; LFS is not a build cache. |
@@ -160,3 +163,7 @@ copy: persistence only in this Mac's Keychain is insufficient for machine-loss r
 - [NuGet caches](https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders)
 - [Bazel remote caching](https://bazel.build/remote/caching)
 - [Git LFS fetch/archive semantics](https://github.com/git-lfs/git-lfs/blob/main/docs/man/git-lfs-fetch.adoc)
+
+- [Gradle directories and mixed user state](https://docs.gradle.org/current/userguide/directory_layout.html)
+- [Maven local and remote repositories](https://maven.apache.org/guides/introduction/introduction-to-repositories.html)
+- [SDKMAN configuration, local SDKs and cache flushing](https://sdkman.io/usage/)
