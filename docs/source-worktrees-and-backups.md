@@ -19,6 +19,15 @@ not automatically configure Kopia, and `.noindex` suppresses Spotlight indexing,
 not backup. Kopia has explicit policies, ignore patterns and cache-directory support;
 test its actual resulting snapshot rather than assuming it follows another product's list.
 
+[Asimov](https://github.com/AsimovMac/asimov) maintains a useful macOS
+Time Machine developer-dependency list. It pairs directories with nearby project
+sentinels, such as `node_modules` with `package.json` and `target` with
+`Cargo.toml` or `pom.xml`, and offers a dry run. Use its patterns as review
+inputs for explicit Kopia policy, not as automatic permission to exclude them.
+Vendored source, locally modified dependencies, unpublished Maven artifacts and
+mixed-use tool homes still need protection. No Asimov service or exclusions are
+enabled by this guide.
+
 | Tool/data | Discover the actual path | Separation approach |
 | --- | --- | --- |
 | macOS app caches | `~/Library/Caches`; app-specific locations need inspection | Exclude verified caches, retain Application Support databases/state. |
