@@ -147,9 +147,12 @@ A follow-up synthetic test archived a file with macOS `bsdtar --format pax
 --acls --xattrs --mac-metadata`, backed up the archive through offsite Kopia and
 restored it with a fresh cache. The archive hash and extracted contents, mode,
 modification time, creation time, Finder tag and custom attribute matched. This
-is evidence for an archive layer for selected metadata-sensitive data, not a
-Documents archive deployment or proof of ACL/resource-fork recovery. Test those
-fixtures and the intended archive/restore process before relying on it.
+is evidence for an archive layer for selected metadata-sensitive data. A second
+single-file offsite/fresh-cache archive probe also preserved an explicit allow
+ACL and a synthetic resource fork, along with the other tested attributes. These
+fixtures do not establish complete metadata coverage or deploy a Documents
+archive process. Test the intended dataset, archive refresh and recovery process
+before relying on that layer.
 The repository encryption password also needs an independent password-manager
 copy: persistence only in this Mac's Keychain is insufficient for machine-loss recovery.
 
