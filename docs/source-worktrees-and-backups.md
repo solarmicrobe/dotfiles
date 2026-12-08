@@ -143,6 +143,13 @@ A separate synthetic restore probe lost both a Finder tag and a custom extended
 attribute. ACLs and resource forks have not been verified. Keep Arq or another
 verified metadata-preserving layer for affected data until the required metadata
 has a tested recovery path; do not silently accept that loss during cutover.
+A follow-up synthetic test archived a file with macOS `bsdtar --format pax
+--acls --xattrs --mac-metadata`, backed up the archive through offsite Kopia and
+restored it with a fresh cache. The archive hash and extracted contents, mode,
+modification time, creation time, Finder tag and custom attribute matched. This
+is evidence for an archive layer for selected metadata-sensitive data, not a
+Documents archive deployment or proof of ACL/resource-fork recovery. Test those
+fixtures and the intended archive/restore process before relying on it.
 The repository encryption password also needs an independent password-manager
 copy: persistence only in this Mac's Keychain is insufficient for machine-loss recovery.
 
