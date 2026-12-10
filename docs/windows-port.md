@@ -9,10 +9,10 @@ today (Homebrew, `/Users/...` paths, mac-only 1Password agent socket).
 
 ## Resuming on another machine (WSL / Windows)
 
-**Status:** Phases 0–2 implemented on branch `feature/cross-platform`; Phase 3
-(git credential helper) on `feature/git-credential-helper`. macOS is
-regression-verified; **nothing is tested on real WSL/Windows yet, and neither
-branch is merged** — the verify scripts are the merge gate.
+**Status:** Phases 0–3 implemented on branch `feature/cross-platform` (the credential
+helper change was folded in from the retired `feature/git-credential-helper`).
+macOS is regression-verified; **nothing is tested on real WSL/Windows yet, and
+the branch is not merged** — the verify scripts are the merge gate.
 
 On a fresh WSL or Windows box:
 
@@ -98,10 +98,13 @@ scoped there.)
   redirection).
 
 ### Phase 3 — behavior changes — **DO ON A BRANCH** (try before merge)
-- [ ] Credential helper `/usr/local/share/gcm-core/git-credential-manager` →
-  bare `git-credential-manager` on PATH, templated per platform. (Current path
-  is Intel-only — **already wrong on M-series Macs**; Azure DevOps / CodeCommit
-  auth only.)
+- [x] Credential helper `/usr/local/share/gcm-core/git-credential-manager` →
+  `manager` on every OS (git runs `git-credential-manager` from PATH). Do NOT use
+  `git-credential-manager` as the value: git prepends `credential-`, so it would
+  run `git-credential-git-credential-manager`. The old absolute path is valid on
+  Apple Silicon too (the GCM pkg installs under /usr/local); the change is for
+  Linux/WSL/Windows portability. Azure DevOps / CodeCommit auth only. Verify on
+  Windows: `git credential-manager --version` and a fetch from an Azure DevOps remote.
 - [ ] Gate Sourcetree difftool/mergetool (`/Applications/Sourcetree.app/...`)
   and `run_onchange_after_install-usr-local-bin.sh` (`sudo cp` to
   `/usr/local/bin`) to `darwin`.
@@ -166,7 +169,8 @@ a real Windows box; the winget package-install path is still TODO.
 | chezmoi scripts | `run_once_*.sh` shebangs | fine | `.sh` needs interpreter or ignore |
 
 ## Known bugs (independent of the port)
-- `credential.helper` uses an Intel-only brew path — wrong on Apple Silicon (Phase 3).
+- `credential.helper` used a hardcoded `/usr/local/share/gcm-core/...` path that only
+  exists where the GCM pkg is installed; resolved on this branch with `manager` (Phase 3).
 - `.chezmoiignore` `work_id_*` rules use `has "work" .tags`, but no `work` tag
   is ever set (only `.purpose`). Dead no-op today (no `work_id_*` templates), but
   the same broken pattern as the `personal_id_rsa` gate that was fixed in `c0d6093`.
