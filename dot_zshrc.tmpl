@@ -131,11 +131,25 @@ echo "Setup github personal token"
 {{ if eq .purpose "personal" -}}
 export GITHUB_PAT="{{ onepasswordRead "op://dotfiles/cdvvddh7rrfmtmgpmtay3j7q54/credential"}}"
 {{ else if eq .purpose "work" -}}
-export GITHUB_PAT="{{ onepasswordRead (printf "op://%s/%s/credential" .employerVault .employerPatItem) }}"
-
-# Dotnet github envvars
-export GITHUB_ACTOR="{{ .githubActor }}"
-export GITHUB_TOKEN="$GITHUB_PAT"
+# GitHub credentials for NuGet, gh, and homebrew - all sourced from gh's keyring
+# at shell start rather than baked in from 1Password. A baked PAT goes stale
+# silently (an expired one broke every dotnet restore on 2026-09-03), and the
+# 1Password PAT lacks `workflow` scope, so gh/git picked it up by precedence and
+# lost the ability to push .github/workflows/* changes.
+#
+# NuGet resolves the %VAR% placeholders in nuget.config from this environment.
+# Those var names span four conventions across the workplace's repos; the org
+# standard is GITHUB_USERNAME + GITHUB_TOKEN per the internal Confluence NuGet
+# setup page. All are pointed at one credential so any repo resolves.
+# The 1Password break-glass entry (employerVault / employerPatItem in chezmoi
+# config) stays available; it also carries `notifications` scope, which the gh
+# token lacks.
+_gh_tok="$(gh auth token 2>/dev/null)"
+export GITHUB_ACTOR="{{ .githubActor }}" GITHUB_USERNAME="{{ .githubActor }}"
+export FEED_USERNAME="$GITHUB_USERNAME" GITHUB_FEED_USERNAME="$GITHUB_USERNAME"
+export GITHUB_TOKEN="$_gh_tok" GITHUB_PAT="$_gh_tok"
+export FEED_PAT="$_gh_tok" GITHUB_FEED_PAT="$_gh_tok"
+unset _gh_tok
 {{ end -}}
 export HOMEBREW_GITHUB_API_TOKEN=${GITHUB_PAT}
 
@@ -159,6 +173,10 @@ export PATH="$PATH:$HOME/.local/bin"
 # Setting up path for golang binaries
 export GOPATH="$HOME/go"
 export PATH="$GOPATH/bin:$PATH"
+
+# go-sqlcmd (brew formula `sqlcmd`, keg-only) ahead of the classic mssql-tools sqlcmd: it supports
+# --authentication-method ActiveDirectoryAzCli (e.g. purge-smoke-data.sh). bcp stays on mssql-tools.
+[ -d /opt/homebrew/opt/sqlcmd/bin ] && export PATH="/opt/homebrew/opt/sqlcmd/bin:$PATH"
 
 # bun completions
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
