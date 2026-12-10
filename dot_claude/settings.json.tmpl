@@ -52,7 +52,7 @@
         "claude-code-warp" (dict "source" (dict "source" "github" "repo" "warpdotdev/claude-code-warp")))
       "effortLevel" "xhigh"
       "skipAutoPermissionPrompt" true -}}
-{{- if eq .purpose "work" -}}
+{{- if and (eq .purpose "work") (ne .chezmoi.os "windows") -}}
 {{-   $notify := dict "hooks" (list (dict
         "type" "command"
         "command" (printf "bash \"%s/.claude/hooks/tmux-notify.sh\"" .chezmoi.homeDir))) -}}
