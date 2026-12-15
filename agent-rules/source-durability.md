@@ -24,7 +24,8 @@ handoff, or decisions to exclude development data from backups.
   failing or unrun checks in the handoff, and keep normal review/merge gates intact.
   Push after completed checkpoint commits; long intervals between commits still
   require local backup coverage. Git cannot remotely save uncommitted edits by itself.
-- For Git LFS, verify required objects were uploaded as well as the Git ref. Preserve
+- Git LFS is optional; this dotfiles repository and the worktree helper do not require it.
+  For repositories using Git LFS, verify required objects were uploaded as well as the Git ref. Preserve
   required untracked/ignored inputs separately. A pushed pointer alone is insufficient.
 - If push/authentication/network/LFS verification fails, do not claim durability or
   make the checkout eligible for backup exclusion, pruning, or deletion. Record the

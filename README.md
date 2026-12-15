@@ -114,4 +114,5 @@ execution rules are in `agent-rules/source-durability.md`, routed through `git.m
 The `project-worktree type/description [start-point]` helper creates conventional
 branches under `<repo>/.worktrees`; it never commits, pushes, moves or deletes existing work.
 Codex/Claude managed roots must be configured or inventoried separately. Kopia is
-in the personal/consulting Brewfile, and Git LFS is in the developer tool set.
+in the personal/consulting Brewfile. Git LFS is optional: install it separately for
+repositories that use it. This dotfiles repository and the worktree helper do not require it.

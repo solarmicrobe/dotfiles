@@ -103,7 +103,7 @@ still needs local backup; a Git push cannot save changes between commits.
 4. Push the named branch through normal protection/hooks. Verify the live remote
    branch resolves to the local SHA (for example `git ls-remote`), not just a stale
    local tracking ref. Do not bypass signing, hooks or company policy.
-5. Verify LFS object upload and account for required ignored/untracked data.
+5. For repositories using LFS, verify object upload. Account for required ignored/untracked data.
 6. Record repository, worktree path, branch, local SHA, verified remote SHA, test
    results, dirty/manual exceptions and next action. Authentication/network failures
    leave the checkpoint explicitly not remote-durable.
@@ -114,6 +114,10 @@ still be local-only. Avoid automatic force-push, pruning, garbage collection, LF
 prune or historical LFS migration as part of a handoff.
 
 ## Git LFS and independent source recovery
+
+Git LFS is optional and is not installed by the shared Brewfile. Install it separately
+for repositories that use LFS. This dotfiles repository and the `project-worktree`
+helper do not require it; the LFS-specific recovery checks below apply only to repositories using it.
 
 LFS stores pointers in Git and payloads separately. Use it for authoritative binary
 source assets that need versioning, not node_modules, target directories or compiler
