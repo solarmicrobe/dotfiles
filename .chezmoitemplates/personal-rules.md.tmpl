@@ -29,6 +29,12 @@ contracts, NDAs, policies, and legal obligations take precedence.
 The profile routes `public-content-extractor.md`, `confidentiality-guardian.md`, `thought-leadership-editor.md`, and
 `research-agenda-manager.md` as needed.
 
+{{ if and (eq .purpose "work") (hasKey . "employer") -}}
+{{ if ne .employer "" -}}
+{{ onepasswordRead (printf "op://yq7gqqdesvbzrdtle45q2hhxtm/agent-rules-%s/notesPlain" .employer) | trim }}
+
+{{ end -}}
+{{ end -}}
 ## Source Of Truth
 
 Shared agent behavior belongs in this template. Specialized behavior belongs in `~/agent-rules/*.md` or the relevant
