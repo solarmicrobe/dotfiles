@@ -6,3 +6,4 @@ WORKSTREAMS.md
 **/*.local.md
 .worktrees
 **/.codex/worktrees/
+__pycache__/
