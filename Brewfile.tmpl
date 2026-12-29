@@ -59,7 +59,6 @@ brew "terminal-notifier"
 cask "1password"
 cask "1password-cli"
 cask "bluetility"
-cask "caffeine"
 cask "google-chrome"
 cask "cyberduck"
 cask "expandrive"
@@ -70,6 +69,9 @@ cask "orbstack"
 {{- end }}
 cask "rectangle"
 mas "1Password for Safari", id: 1569813296
+{{- if eq .chassisType "laptop" }}
+mas "Amphetamine", id: 937984704
+{{- end }}
 mas "Clocker", id: 1056643111
 mas "Hidden Bar 2", id: 1452453066
 mas "Slack", id: 803453959
