@@ -1,0 +1,22 @@
+{{- if and (eq .chezmoi.os "darwin") (eq .chassisType "desktop") -}}
+#!/usr/bin/env bash
+# Always-on desktop power policy. Re-runs when this file changes.
+# pmset values persist across reboots, so no launchd job is needed.
+set -uo pipefail
+
+# Never idle-sleep: keeps remote tools (Codex remote, SSH) reachable.
+sudo pmset -a sleep 0
+# Wake for network access (Wake on LAN).
+sudo pmset -a womp 1
+# Power back on after an unplug or power failure.
+sudo pmset -a autorestart 1 || echo "warn: autorestart not supported on this model"
+
+# Auto-login cannot be set here: it needs the account password, and macOS
+# refuses it while FileVault is on. Check and warn instead.
+if ! defaults read /Library/Preferences/com.apple.loginwindow autoLoginUser >/dev/null 2>&1; then
+    echo "warn: automatic login is not enabled (System Settings > Users & Groups)."
+fi
+if fdesetup status 2>/dev/null | grep -q "FileVault is On"; then
+    echo "warn: FileVault is on. After a power loss the Mac waits at the disk-unlock screen, so login and remote access fail until someone types the password."
+fi
+{{- end -}}
